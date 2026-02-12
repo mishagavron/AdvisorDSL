@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+
+# Data (optional: track sample data or ignore)
+data/*
+!data/.gitkeep
+
+# Scripts
+scripts/
+
+# Test outputs
+tests/**/*
+!tests/.gitkeep
+!tests/README.md
