@@ -45,16 +45,23 @@ The Financial Advisory domain is governed by the following entities and relation
 CLIENT (root)
 ├── PORTFOLIO (account groupings)
 │   ├── ACCOUNT (individual accounts: 401k, IRA, brokerage, etc.)
-│   └── HOLDING (positions within accounts)
+│   │   ├── HOLDING (positions within accounts)
+│   │   └── BENEFICIARY (account beneficiaries)
+│   └── BENEFICIARY
 ├── INCOME (income streams)
-│   └── INCOME_STREAM (Salary, Pension, Rental, etc.)
 ├── EXPENSE (expense streams)
-│   └── EXPENSE_STREAM (Mortgage, Utilities, Lifestyle, etc.)
 ├── GOAL (financial goals)
-│   └── GOAL_TARGET (Retirement, Education, Home Purchase, etc.)
+├── LIABILITY (debts: mortgage, credit card, student loan, etc.)
+├── PROPERTY (real estate: primary residence, rental, vacation home)
+├── POLICY (insurance: life, disability, LTC, annuity)
+│   └── BENEFICIARY (policy beneficiaries)
+├── BENEFIT (government/employer benefits: Social Security, pension)
+├── EMPLOYER (employer benefits: 401k match, vesting)
+├── HOUSEHOLD (spouse, dependents, aging parents)
+├── PLAN (financial plan, recommendations)
+├── FEE (advisory fees, expense ratios)
 ├── RISK (risk profile)
-├── ADVISOR (assigned advisor)
-└── HOUSEHOLD (household composition - optional)
+└── ADVISOR (assigned advisor)
 ```
 
 ### Core Entities
@@ -67,6 +74,14 @@ CLIENT (root)
 | **INCOME** | `CLIENT:Symbol.INCOME:StreamId` | Income stream (salary, pension, rental) | Cash flow system, tax data |
 | **EXPENSE** | `CLIENT:Symbol.EXPENSE:StreamId` | Expense stream (mortgage, utilities) | Budgeting app, accounting |
 | **GOAL** | `CLIENT:Symbol.GOAL:GoalId` | Financial goal (retirement, education) | Goal planning system |
+| **LIABILITY** | `CLIENT:Symbol.LIABILITY:DebtId` | Debt (mortgage, credit card, student loan) | Loan statements, credit report |
+| **PROPERTY** | `CLIENT:Symbol.PROPERTY:PropertyId` | Real estate (primary residence, rental) | Appraisal, MLS, tax records |
+| **POLICY** | `CLIENT:Symbol.POLICY:PolicyId` | Insurance (life, disability, LTC, annuity) | Insurance carrier |
+| **BENEFIT** | `CLIENT:Symbol.BENEFIT:BenefitId` | Government/employer benefit (SS, pension, Medicare) | SSA, employer HR |
+| **EMPLOYER** | `CLIENT:Symbol.EMPLOYER:EmployerId` | Employer (for match, vesting, pension eligibility) | Employer HR |
+| **HOUSEHOLD** | `CLIENT:Symbol.HOUSEHOLD:MemberId` | Household member (spouse, dependent, aging parent) | CRM, onboarding |
+| **PLAN** | `CLIENT:Symbol.PLAN:PlanId` | Financial plan version | Planning software |
+| **FEE** | `CLIENT:Symbol.FEE:FeeId` | Advisory fee, expense ratio | Billing system |
 | **ADVISOR** | `ADV:Symbol` | Financial advisor | CRM, practice management |
 
 ### Entity Relationships
@@ -77,10 +92,21 @@ CLIENT (root)
 | **CLIENT → INCOME** | One-to-many; client has multiple income streams |
 | **CLIENT → EXPENSE** | One-to-many; client has multiple expense streams |
 | **CLIENT → GOAL** | One-to-many; client has multiple financial goals |
+| **CLIENT → LIABILITY** | One-to-many; client has multiple debts |
+| **CLIENT → PROPERTY** | One-to-many; client owns properties |
+| **CLIENT → POLICY** | One-to-many; client has insurance policies |
+| **CLIENT → BENEFIT** | One-to-many; client receives benefits (SS, pension) |
+| **CLIENT → EMPLOYER** | One-to-many; client may have employer (for benefits) |
+| **CLIENT → HOUSEHOLD** | One-to-many; client has household members |
+| **CLIENT → PLAN** | One-to-many; client may have plan versions |
+| **CLIENT → FEE** | One-to-many; client may have fee arrangements |
 | **CLIENT → RISK** | One-to-one; client has a risk tolerance profile |
 | **CLIENT → ADVISOR** | Many-to-one; advisor is assigned to client |
 | **PORTFOLIO → ACCOUNT** | One-to-many; portfolio aggregates accounts |
 | **ACCOUNT → HOLDING** | One-to-many; account contains positions |
+| **ACCOUNT → BENEFICIARY** | One-to-many; account has beneficiary designations |
+| **POLICY → BENEFICIARY** | One-to-many; policy has beneficiaries |
+| **ACCOUNT → GOAL** | Many-to-one; account can be linked to a goal (e.g., 529 to education) |
 
 ### Data Sources
 
@@ -88,11 +114,18 @@ The DSL abstracts data sources. Advisors write expressions; the engine resolves 
 
 | Source Type | Typical Data | Configuration |
 |-------------|--------------|---------------|
-| **CRM** | Client profile, risk tolerance, advisor assignment | `client.md`, `catalog.md` |
+| **CRM** | Client profile, risk tolerance, advisor assignment, household | `client.md`, `catalog.md` |
 | **Portfolio System** | Holdings, account balances, performance | `catalog_data.md`, custodian feeds |
 | **Cash Flow System** | Income streams, expense streams | `catalog_data.md` |
 | **Goal Tracker** | Goal targets, progress, funding status | `catalog_data.md` |
 | **Tax/Accounting** | Income, deductions, tax projections | `catalog_data.md` |
+| **Loan/Credit** | Liability balances, payment schedules | `catalog_data.md` |
+| **Property** | Property values, equity, rental income | `catalog_data.md` |
+| **Insurance** | Policy coverage, premiums, cash value | `catalog_data.md` |
+| **Benefits** | Social Security, pension, Medicare projections | `catalog_data.md` |
+| **Employer** | 401k match, vesting schedule | `catalog_data.md` |
+| **Planning** | Plan versions, recommendations | `catalog_data.md` |
+| **Billing** | Advisory fees, expense ratios | `catalog_data.md` |
 
 ---
 
@@ -151,6 +184,19 @@ Sub-entities use dot notation: `CLIENT:Symbol.SUB_ENTITY:SubSymbol`
 - `CLIENT:Smith.GOAL:Retirement` — Smith's retirement goal
 - `CLIENT:Smith.GOAL:Education` — Smith's education savings goal
 - `CLIENT:Smith.ACCOUNT:401k-Employer1` — Specific 401(k) account
+- `CLIENT:Smith.LIABILITY:Mortgage` — Primary mortgage
+- `CLIENT:Smith.LIABILITY:CreditCard` — Credit card debt
+- `CLIENT:Smith.PROPERTY:PrimaryResidence` — Primary home
+- `CLIENT:Smith.PROPERTY:Rental1` — Rental property
+- `CLIENT:Smith.POLICY:LifeInsurance` — Life insurance policy
+- `CLIENT:Smith.POLICY:Disability` — Disability insurance
+- `CLIENT:Smith.BENEFIT:SocialSecurity` — Social Security benefits
+- `CLIENT:Smith.BENEFIT:Pension` — Pension benefits
+- `CLIENT:Smith.EMPLOYER:AcmeCorp` — Employer
+- `CLIENT:Smith.HOUSEHOLD:Spouse` — Spouse
+- `CLIENT:Smith.HOUSEHOLD:Child1` — Dependent child
+- `CLIENT:Smith.PLAN:Current` — Current financial plan
+- `CLIENT:Smith.FEE:Advisory` — Advisory fee arrangement
 
 ### Multiple ID Syntax
 
@@ -167,6 +213,12 @@ The DSL supports multiple IDs using bracket notation: `[ID1, ID2, ...]`
 
 # Multiple goals
 [CLIENT:Smith.GOAL:Retirement, CLIENT:Smith.GOAL:Education].GoalTargetAmount()
+
+# Multiple liabilities
+[CLIENT:Smith.LIABILITY:Mortgage, CLIENT:Smith.LIABILITY:HELOC].Balance()
+
+# Multiple policies
+[CLIENT:Smith.POLICY:LifeInsurance, CLIENT:Smith.POLICY:Disability].CoverageAmount()
 ```
 
 **Behavior:**
@@ -196,6 +248,68 @@ CLIENTSET:NearRetirement.GoalProgress(GOAL:Retirement)
 - Client sets are stored in `taxonomy/clientset.md` (or similar)
 - Each set contains a list of CLIENT IDs
 - Analogous to FinDSL's `UNIVERSE:name`
+
+### Wildcard ("All") Syntax
+
+Use `*` to mean "all" for an entity type. Combined with `Filter()`, select IDs by predicate.
+
+**Syntax:** `ENTITY:*` or `ENTITY:*.Filter(predicate).ITEM()`
+
+**ACCOUNT:* expansion:** Use `CLIENT:*.ACCOUNT:*` or `CLIENT:Symbol.ACCOUNT:*` to expand to all accounts for each client (from `taxonomy/account.md`). Combine with Holdings.
+
+**PORTFOLIO:* expansion:** Use `CLIENT:*.PORTFOLIO:*` or `CLIENT:Symbol.PORTFOLIO:*` to expand to all portfolios (All, 401k, Brokerage, etc.) for each client (from `taxonomy/portfolio.md`). For `Holdings()`, portfolio IDs are resolved to their underlying accounts before loading. Combine with Holdings.
+
+**POLICY:* expansion:** Use `CLIENT:Symbol.POLICY:*` or `CLIENT:*.POLICY:*` to expand to all policies for each client (from `taxonomy/policy.md`). Combine with policy-level ITEMs like `CoverageAmount()`.
+
+**CLIENT:*.POLICY:X (hierarchy preservation):** Use `CLIENT:*.POLICY:LifeInsurance` (or other policy subtype) to expand to all clients that have that policy type. Only clients with the specified policy are included:
+
+**Examples:**
+```
+# All clients
+CLIENT:*.NetWorth()
+
+# All clients age 65 or older
+CLIENT:*.Filter(Age >= 65).NetWorth()
+
+# All clients with "Smith" in name
+CLIENT:*.Filter(Name ~ "Smith").NetWorth()
+
+# Conservative clients
+CLIENT:*.Filter(RiskTolerance = "Conservative").PortfolioValue()
+
+# All accounts across all clients - position values
+CLIENT:*.ACCOUNT:*.Holdings().PositionValue()
+
+# One client's accounts
+CLIENT:Smith.ACCOUNT:*.Holdings().PositionValue()
+
+# All portfolios for one client (All, 401k, Brokerage → resolved to accounts)
+CLIENT:Smith.PORTFOLIO:*.Holdings().PositionValue()
+
+# All policies for one client (LifeInsurance, Disability, etc.)
+CLIENT:Smith.POLICY:*.CoverageAmount()
+
+# Life insurance coverage for all clients with LifeInsurance
+CLIENT:*.POLICY:LifeInsurance.CoverageAmount()
+```
+
+**Filter predicates:**
+- `Age >= N`, `Age > N`, `Age <= N`, `Age < N`, `Age = N` — age in years (from Birth Date)
+- `RetirementAge >= N`, `RetirementAge <= 67`, etc. — target retirement age
+- `LifeExpectancy >= N` — expected life expectancy in years
+- `Name ~ "substring"` — client name contains substring (case-insensitive)
+- `RiskTolerance = "Conservative" | "Moderate" | "Aggressive"` — exact match
+- `Advisor = "ADV:A01"` — exact advisor match; `Advisor ~ "A01"` — substring
+- `Description ~ "substring"` — description contains (e.g. retired, attorney)
+
+**Compound predicates (AND / OR):**
+- `Age >= 65 AND RiskTolerance = "Conservative"` — intersection
+- `RetirementAge <= 62 OR RetirementAge >= 70` — union
+
+**Behavior:**
+- `CLIENT:*` expands to all client IDs from `taxonomy/client.md`
+- `Filter()` applies before loading data (filters the ID set)
+- Only IDs with catalog/holdings data will appear in results
 
 ### Aliases
 
@@ -238,6 +352,8 @@ ITEM syntax: `ITEM_NAME(PARAMETERS)`
 | AccountBalance | Account balance | LVL | CUR |
 | PositionValue | Value of a holding | LVL | CUR |
 | Quantity | Shares or units of a holding | LVL | QTY |
+| CostBasis | Cost basis of a holding (taxable accounts) | LVL | CUR |
+| UnrealizedGainLoss | Unrealized gain/loss | LVL | CUR |
 | Contribution | Contribution amount (flow) | FLW | CUR |
 | Withdrawal | Withdrawal amount (flow) | FLW | CUR |
 | AssetAllocation | Allocation by asset class | LVL | PA |
@@ -265,6 +381,91 @@ ITEM syntax: `ITEM_NAME(PARAMETERS)`
 | GoalFundingGap | Shortfall to target | LVL | CUR |
 | GoalRequiredSavings | Required monthly savings to meet goal | LVL | CUR |
 
+### Liability ITEMs
+
+| ITEM Code | Description | Measurement Type | Unit |
+|-----------|-------------|------------------|------|
+| Balance | Outstanding principal balance | LVL | CUR |
+| MonthlyPayment | Required monthly payment | LVL | CUR |
+| InterestRate | Interest rate (APR) | LVL | PA |
+| RemainingTerm | Months or years remaining | LVL | YR |
+| PrincipalPayment | Principal portion of payment (flow) | FLW | CUR |
+| LiabilityAmount | Aggregate liability balance (client-level) | LVL | CUR |
+
+### Property ITEMs
+
+| ITEM Code | Description | Measurement Type | Unit |
+|-----------|-------------|------------------|------|
+| PropertyValue | Market value of property | LVL | CUR |
+| Equity | Property value minus mortgage balance | LVL | CUR |
+| MortgageBalance | Mortgage balance (if applicable) | LVL | CUR |
+| RentalIncome | Rental income (for investment property) | FLW | CUR |
+| VacancyRate | Vacancy rate (for rental) | LVL | PA |
+| PropertyValueAmount | Aggregate property value (client-level) | LVL | CUR |
+
+### Policy (Insurance) ITEMs
+
+| ITEM Code | Description | Measurement Type | Unit |
+|-----------|-------------|------------------|------|
+| CoverageAmount | Death benefit or coverage amount | LVL | CUR |
+| Premium | Premium payment (annual or monthly) | FLW | CUR |
+| CashValue | Cash value (whole life, universal life) | LVL | CUR |
+| MonthlyBenefit | Monthly benefit (disability, LTC, annuity) | LVL | CUR |
+| TermEndDate | Policy end date | LVL | DTE |
+| SurrenderCharge | Surrender charge (annuity) | LVL | CUR |
+| GuaranteedIncome | Guaranteed income amount (annuity) | LVL | CUR |
+| CoverageAmountTotal | Aggregate coverage (client-level) | LVL | CUR |
+
+### Benefit (Government/Employer) ITEMs
+
+| ITEM Code | Description | Measurement Type | Unit |
+|-----------|-------------|------------------|------|
+| ProjectedBenefit | Projected benefit amount | LVL | CUR |
+| ClaimingAge | Age at which benefit starts | LVL | YR |
+| StartDate | Benefit start date | LVL | DTE |
+| MonthlyBenefit | Monthly benefit amount | LVL | CUR |
+| SurvivorBenefit | Survivor benefit amount | LVL | CUR |
+| COLA | Cost-of-living adjustment | LVL | PA |
+| Premium | Medicare premium | FLW | CUR |
+
+### Household ITEMs
+
+| ITEM Code | Description | Measurement Type | Unit |
+|-----------|-------------|------------------|------|
+| BirthDate | Household member birth date | LVL | DTE |
+| Relationship | Relationship to primary client | LVL | TXT |
+| IncomeAmount | Household member income | FLW | CUR |
+| EducationGoal | Education goal (for dependents) | LVL | CUR |
+| EducationTargetDate | Target date for education | LVL | YR |
+| SupportAmount | Support/care amount (aging parent) | FLW | CUR |
+
+### Employer ITEMs
+
+| ITEM Code | Description | Measurement Type | Unit |
+|-----------|-------------|------------------|------|
+| MatchRate | 401k match rate (e.g., 0.5 for 50%) | LVL | PA |
+| MatchCap | Match cap (% of salary) | LVL | PA |
+| VestingSchedule | Vesting schedule | LVL | TXT |
+| PensionEligibility | Pension eligibility date | LVL | DTE |
+
+### Plan ITEMs
+
+| ITEM Code | Description | Measurement Type | Unit |
+|-----------|-------------|------------------|------|
+| PlanDate | Plan creation/revision date | LVL | DTE |
+| RecommendedAllocation | Recommended asset allocation | LVL | PA |
+| SavingsRecommendation | Recommended savings amount | LVL | CUR |
+| GoalTargetAmount | Plan target for a goal | LVL | CUR |
+
+### Fee ITEMs
+
+| ITEM Code | Description | Measurement Type | Unit |
+|-----------|-------------|------------------|------|
+| FeeRate | Advisory fee rate (e.g., 0.01 for 1%) | LVL | PA |
+| FeeAmount | Fee amount | LVL | CUR |
+| BillingFrequency | Billing frequency (M, Q, Y) | LVL | TXT |
+| ExpenseRatio | Fund/account expense ratio | LVL | PA |
+
 ### Holdings ITEM
 
 The `Holdings()` ITEM returns the list of instrument IDs (positions) held in an account or portfolio. When chained with an ITEM like `PositionValue()`, it loads that ITEM for each holding.
@@ -289,6 +490,9 @@ CLIENT:Smith.ACCOUNT:401k.Holdings(-1Y:0Y, M).PositionValue()
 
 # Quantity of each holding
 CLIENT:Smith.ACCOUNT:401k.Holdings().Quantity()
+
+# Cost basis (taxable accounts)
+CLIENT:Smith.ACCOUNT:Brokerage.Holdings().CostBasis()
 ```
 
 **Behavior:**
@@ -297,6 +501,58 @@ CLIENT:Smith.ACCOUNT:401k.Holdings().Quantity()
 - Instrument IDs (e.g., `EQT:MSFT`, `EQT:AAPL`) reference the FinDSL investment universe
 - Returns a table with one column per holding (instrument ID)
 - For a single-account view, use `ACCOUNT`. For a consolidated view across accounts, use `PORTFOLIO`
+
+### Beneficiaries ITEM
+
+The `Beneficiaries()` ITEM returns the list of beneficiary IDs for an account or policy. When chained with an ITEM like `AllocationPercent()`, it loads that attribute for each beneficiary.
+
+**Syntax:** `ACCOUNT_ID.Beneficiaries().ITEM()` or `POLICY_ID.Beneficiaries().ITEM()`
+
+**Examples:**
+```
+# Beneficiary designations on 401k
+CLIENT:Smith.ACCOUNT:401k.Beneficiaries().AllocationPercent()
+
+# Beneficiary on life insurance
+CLIENT:Smith.POLICY:LifeInsurance.Beneficiaries().AllocationPercent()
+```
+
+**Behavior:**
+- `Beneficiaries()` returns a collection of beneficiary IDs (e.g., `BENEFICIARY:Spouse`, `BENEFICIARY:Child1`)
+- Chaining with `AllocationPercent()` or `Relationship()` loads that attribute for each beneficiary
+- Returns a table with one column per beneficiary
+
+### Goal-Resource Linking
+
+Goals can be linked to funding sources (accounts, income streams). Use these ITEMs to trace the relationship:
+
+| ITEM Code | Applies To | Description |
+|-----------|------------|-------------|
+| FundingSources | GOAL | Returns IDs of accounts/streams allocated to this goal |
+| LinkedGoal | ACCOUNT | Returns the goal this account funds (e.g., 529 → Education) |
+| LinkedAccount | GOAL | Returns the account linked to this goal |
+| LinkedEmployer | ACCOUNT | Returns the employer linked to this account (e.g., 401k → employer) |
+
+**Examples:**
+```
+# Accounts funding retirement goal
+CLIENT:Smith.GOAL:Retirement.FundingSources()
+
+# Which goal does the 529 fund?
+CLIENT:Smith.ACCOUNT:529-Child1.LinkedGoal()
+
+# 529 account for education goal
+CLIENT:Smith.GOAL:Education.LinkedAccount()
+
+# Employer match for 401k
+CLIENT:Smith.ACCOUNT:401k.LinkedEmployer().MatchRate()
+```
+
+### NetWorth Definition
+
+**NetWorth** = Assets − Liabilities, where:
+- **Assets**: PortfolioValue + PropertyValueAmount + Policy cash value (if applicable)
+- **Liabilities**: LiabilityAmount (aggregate debt)
 
 ### Date Range
 
@@ -471,6 +727,34 @@ CLIENT:Smith.ACCOUNT:401k.Holdings().PositionValue()
 
 # All holdings across consolidated portfolio
 CLIENT:Smith.PORTFOLIO:All.Holdings().PositionValue()
+
+# Liability balance
+CLIENT:Smith.LIABILITY:Mortgage.Balance()
+
+# Property value and equity
+CLIENT:Smith.PROPERTY:PrimaryResidence.PropertyValue()
+CLIENT:Smith.PROPERTY:PrimaryResidence.Equity()
+
+# Insurance coverage
+CLIENT:Smith.POLICY:LifeInsurance.CoverageAmount()
+CLIENT:Smith.POLICY:LifeInsurance.Premium()
+
+# Social Security projection
+CLIENT:Smith.BENEFIT:SocialSecurity.ProjectedBenefit(age=67)
+
+# Household and employer
+CLIENT:Smith.HOUSEHOLD:Child1.EducationGoal()
+CLIENT:Smith.EMPLOYER:AcmeCorp.MatchRate()
+
+# Beneficiaries
+CLIENT:Smith.ACCOUNT:401k.Beneficiaries().AllocationPercent()
+
+# Goal-resource linking
+CLIENT:Smith.GOAL:Retirement.FundingSources()
+CLIENT:Smith.ACCOUNT:529-Child1.LinkedGoal()
+
+# Advisory fees
+CLIENT:Smith.FEE:Advisory.FeeAmount()
 ```
 
 ### Analytics
@@ -490,6 +774,18 @@ CLIENT:Smith.PortfolioValue(-1Y:0Y).Returns()
 
 # Sustainability check (4% rule)
 CLIENT:Smith.PortfolioValue().WithdrawalSustainable(rate=0.04, horizon=30)
+
+# Total debt vs assets
+CLIENT:Smith.LiabilityAmount().Sum()
+CLIENT:Smith.NetWorth()  # Assets − Liabilities
+
+# Total insurance coverage
+CLIENT:Smith.CoverageAmountTotal()
+
+# Retirement income (SS + pension + annuity)
+CLIENT:Smith.BENEFIT:SocialSecurity.ProjectedBenefit(age=67)
+CLIENT:Smith.BENEFIT:Pension.MonthlyBenefit()
+CLIENT:Smith.POLICY:Annuity.GuaranteedIncome()
 ```
 
 ### Multi-Client
@@ -529,6 +825,15 @@ readiness = smith.RetirementReadiness(portfolio, savings, GOAL:Retirement)
 | `functions.md` | Function definitions (name, description, parameters) |
 | `clientset.md` | Named client sets (universe of clients) |
 | `catalog_data.md` | Time series and point-in-time data values |
+| `liability.md` | Liability IDs and metadata (optional; can extend client.md) |
+| `property.md` | Property IDs and metadata (optional) |
+| `policy.md` | Policy IDs and metadata (optional) |
+| `benefit.md` | Benefit IDs and metadata (optional) |
+| `employer.md` | Employer IDs and metadata (optional) |
+| `household.md` | Household member IDs and metadata (optional) |
+| `portfolio.md` | Portfolio IDs (contains accounts) |
+| `account.md` | Account IDs (contains holdings) |
+| `holdings.md` | Position inventory and attributes (equity, P&L, close date) |
 
 ---
 
@@ -564,6 +869,12 @@ readiness = smith.RetirementReadiness(portfolio, savings, GOAL:Retirement)
 
 **Implementation:** Same as FinDSL—variable assignment breaks long chains for readability.
 
+### 6. Expanded Entity Model
+
+**Decision:** The DSL supports a comprehensive set of entities beyond core client/portfolio/goal: LIABILITY, PROPERTY, POLICY, BENEFIT, EMPLOYER, HOUSEHOLD, PLAN, and FEE. This reflects the full scope of financial advisory workflows (debt, real estate, insurance, government benefits, household planning, plan recommendations, and fees).
+
+**Implementation:** All entities follow the same hierarchical ID pattern: `CLIENT:Symbol.ENTITY:SubId`. Aggregate ITEMs at the client level (e.g., `LiabilityAmount()`, `CoverageAmountTotal()`, `PropertyValueAmount()`) provide roll-up views. `NetWorth` is defined as Assets − Liabilities.
+
 ---
 
 ## Appendix: Entity-Attribute Matrix
@@ -572,7 +883,15 @@ readiness = smith.RetirementReadiness(portfolio, savings, GOAL:Retirement)
 |--------|-----------|
 | CLIENT | NetWorth, RiskTolerance, BirthDate, RetirementAge, LifeExpectancy, Advisor |
 | PORTFOLIO | PortfolioValue, AssetAllocation, PerformanceReturn |
-| ACCOUNT | AccountBalance, Contribution, Withdrawal, Holdings().PositionValue, Holdings().Quantity |
+| ACCOUNT | AccountBalance, Contribution, Withdrawal, Holdings().PositionValue, Holdings().Quantity, Holdings().CostBasis, Beneficiaries().AllocationPercent, LinkedEmployer |
 | INCOME | StreamAmount, IncomeAmount (aggregate) |
 | EXPENSE | StreamAmount, ExpenseAmount (aggregate) |
-| GOAL | GoalTargetAmount, GoalTargetDate, GoalProgress, GoalFundingGap, GoalRequiredSavings |
+| GOAL | GoalTargetAmount, GoalTargetDate, GoalProgress, GoalFundingGap, GoalRequiredSavings, FundingSources, LinkedAccount |
+| LIABILITY | Balance, MonthlyPayment, InterestRate, RemainingTerm, LiabilityAmount (aggregate) |
+| PROPERTY | PropertyValue, Equity, MortgageBalance, RentalIncome, PropertyValueAmount (aggregate) |
+| POLICY | CoverageAmount, Premium, CashValue, MonthlyBenefit, CoverageAmountTotal (aggregate) |
+| BENEFIT | ProjectedBenefit, ClaimingAge, StartDate, MonthlyBenefit |
+| EMPLOYER | MatchRate, MatchCap, VestingSchedule, PensionEligibility |
+| HOUSEHOLD | BirthDate, Relationship, IncomeAmount, EducationGoal |
+| PLAN | PlanDate, RecommendedAllocation, SavingsRecommendation |
+| FEE | FeeRate, FeeAmount, BillingFrequency, ExpenseRatio |

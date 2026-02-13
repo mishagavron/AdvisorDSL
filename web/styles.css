@@ -1,0 +1,155 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: #0f1419;
+  color: #e7e9ea;
+  min-height: 100vh;
+}
+
+.app {
+  max-width: 720px;
+  margin: 0 auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  padding: 1.5rem 1rem;
+  border-bottom: 1px solid #2f3336;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.subtitle {
+  margin: 0.25rem 0 0 0;
+  color: #71767b;
+  font-size: 0.9rem;
+}
+
+.chat-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+}
+
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 1rem;
+}
+
+.message {
+  margin-bottom: 1rem;
+}
+
+.message-inner {
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  line-height: 1.5;
+}
+
+.message-user .message-inner {
+  background: #1d9bf0;
+  color: #fff;
+  margin-left: 2rem;
+}
+
+.message-assistant .message-inner {
+  background: #202327;
+  border: 1px solid #2f3336;
+  margin-right: 2rem;
+}
+
+.message-assistant .message-inner.message-error {
+  border-color: #f4212e;
+  color: #f4212e;
+}
+
+.message-loading {
+  color: #71767b;
+  font-style: italic;
+}
+
+.message-dsl {
+  margin: 0.75rem 0 0 0;
+  padding: 0.5rem 0.75rem;
+  background: #16181c;
+  border-radius: 6px;
+  font-family: 'Monaco', 'Menlo', monospace;
+  font-size: 0.85rem;
+  overflow-x: auto;
+}
+
+.message-table {
+  margin-top: 0.75rem;
+  overflow-x: auto;
+}
+
+.message-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.message-table th,
+.message-table td {
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  border: 1px solid #2f3336;
+}
+
+.message-table th {
+  background: #16181c;
+}
+
+.input-area {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-end;
+  padding-top: 0.5rem;
+}
+
+.input {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  border: 1px solid #2f3336;
+  border-radius: 12px;
+  background: #202327;
+  color: #e7e9ea;
+  font-size: 1rem;
+  resize: none;
+  font-family: inherit;
+}
+
+.input:focus {
+  outline: none;
+  border-color: #1d9bf0;
+}
+
+.send-btn {
+  padding: 0.75rem 1.25rem;
+  background: #1d9bf0;
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.send-btn:hover:not(:disabled) {
+  background: #1a8cd8;
+}
+
+.send-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
