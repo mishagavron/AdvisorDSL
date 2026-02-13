@@ -293,6 +293,19 @@ class AdvisorDSLLoader:
             rows.append({"ID": cid, "Client Name": name})
         return pd.DataFrame(rows) if rows else pd.DataFrame(columns=["ID", "Client Name"])
 
+    def load_client_advisors(self, client_ids: List[str]) -> "pd.DataFrame":
+        """
+        Load assigned advisor IDs from taxonomy. Returns DataFrame with columns: ID, Advisor.
+        """
+        _ensure_pandas()
+        self._ensure_loaded()
+        rows = []
+        for cid in client_ids:
+            attrs = self._client_attrs.get(cid)
+            advisor = (attrs or {}).get("Advisor", "") if attrs else ""
+            rows.append({"ID": cid, "Advisor": advisor})
+        return pd.DataFrame(rows) if rows else pd.DataFrame(columns=["ID", "Advisor"])
+
     def load_household_members(self, client_ids: List[str]) -> "pd.DataFrame":
         """
         Load household composition from taxonomy. Returns DataFrame with columns:

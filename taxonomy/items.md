@@ -10,6 +10,7 @@ This document defines the ITEMs (attributes) available for CLIENT entities in th
 | ClientName | Client Name | Client Profile | LVL | TXT | Full name of client or household |
 | RiskTolerance | Risk Tolerance | Client Profile | LVL |   | Risk profile classification |
 | BirthDate | Birth Date | Client Profile | LVL | DTE | Client date of birth |
+| Advisor | Advisor | Client Profile | LVL | TXT | Assigned advisor ID (ADV:Symbol) |
 
 ## Cash Flow ITEMs
 

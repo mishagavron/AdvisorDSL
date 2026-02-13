@@ -158,6 +158,9 @@ class AdvisorDSLEngine:
         # ClientName() -> load from taxonomy client.md
         if node.item.name == "ClientName":
             df = self.loader.load_client_names(id_strs)
+        # Advisor() -> load from taxonomy client.md
+        elif node.item.name == "Advisor":
+            df = self.loader.load_client_advisors(id_strs)
         # PolicyName() -> load from taxonomy policy.md (policy-level)
         elif node.item.name == "PolicyName":
             df = self.loader.load_policy_names(id_strs)
